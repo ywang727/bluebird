@@ -9,6 +9,8 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/usb/usb_device.h>
 
+#include "app_version.h"
+
 LOG_MODULE_REGISTER(app, LOG_LEVEL_INF);
 
 /* 1000 msec = 1 sec */
@@ -33,6 +35,8 @@ int main(void) {
         return 0;
     }
     LOG_INF("USB DFU Port is ready.");
+    LOG_INF("Firmware version: %s", APP_VERSION_STR);
+    LOG_INF("Git commit hash:  %s", GIT_COMMIT_HASH);
 
     if (!gpio_is_ready_dt(&led)) {
         LOG_ERR("GPIO not ready");
