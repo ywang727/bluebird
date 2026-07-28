@@ -2,10 +2,10 @@ import shutil
 import subprocess
 import sys
 
-from invoke import task
+from invoke.tasks import task
 
-sys.stdout.reconfigure(encoding="utf-8")
-sys.stderr.reconfigure(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")  # type: ignore
+sys.stderr.reconfigure(encoding="utf-8")  # type: ignore
 
 # Configure the default board and application directory
 # BOARD = "nrf52840dk/nrf52840"

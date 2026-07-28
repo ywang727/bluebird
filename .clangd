@@ -2,5 +2,5 @@ CompileFlags:
     CompilationDatabase: "D:/zephyr_workspace/bluebird/app/build/app"
     Remove:
         - -fno-reorder-functions
-        - -mfp16-format=.*
+        - -mfp16-format=*
         - -fno-printf-return-value
