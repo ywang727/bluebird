@@ -1,0 +1,9 @@
+/ {
+	chosen {
+		/* Redirect MCUboot's console and shell back to the physical UART0 */
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+		/* MCUboot itself must reside in the boot partition at 0x0 */
+		zephyr,code-partition = &boot_partition;
+	};
+};

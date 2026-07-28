@@ -1,0 +1,159 @@
+/*
+ * Copyright (c) 2021 Nordic Semiconductor ASA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include <nordic/nrf52840_qiaa.dtsi>
+#include "bluebird-pinctrl.dtsi"
+
+/ {
+	model = "bluebird Board";
+	compatible = "nordic,bluebird";
+
+	chosen {
+		zephyr,console = &cdc_acm_uart0;
+		zephyr,shell-uart = &cdc_acm_uart0;
+		zephyr,code-partition = &slot0_partition;
+		//zephyr,bt-mon-uart = &uart0;
+		//zephyr,bt-c2h-uart = &uart0;
+		zephyr,ieee802154 = &ieee802154;
+		//zephyr,boot-mode = &boot_mode0;
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led0: led_0 {
+			gpios = <&gpio0 0x04 GPIO_ACTIVE_LOW>;
+			label = "Green LED 0";
+		};
+	};
+	// example_sensor: example-sensor {
+	// 	compatible = "zephyr,example-sensor";
+	// 	input-gpios = <&gpio0 11 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+	// };
+
+    aliases {
+    	led0 = &led0;
+    	mcuboot-led0 = &led0;
+    	watchdog0 = &wdt0;
+    };
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x00000000 0x00018000>;
+		};
+		slot0_partition: partition@18000 {
+			label = "image-0";
+			reg = <0x00018000 0x0006c000>;
+		};
+		slot1_partition: partition@84000 {
+			label = "image-1";
+			reg = <0x00084000 0x0006c000>;
+		};
+		scratch_partition: partition@f0000 {
+			label = "image-scratch";
+			reg = <0x000f0000 0x0000a000>;
+		};
+		storage_partition: partition@fa000 {
+			label = "storage";
+			reg = <0x000fa000 0x00006000>;
+		};
+	};
+};
+&reg0 {
+	status = "okay";
+};
+
+&reg1 {
+	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+};
+
+&adc {
+	status = "okay";
+};
+&uicr {
+	gpio-as-nreset;
+};
+
+&gpiote {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+&gpio1 {
+	status = "okay";
+
+};
+
+&uart0 {
+	compatible = "nordic,nrf-uarte";
+	status = "okay";
+
+	current-speed = <115200>;
+	pinctrl-0 = <&uart0_default>;
+	pinctrl-1 = <&uart0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&i2c0 {
+	compatible = "nordic,nrf-twi";
+	status = "okay";
+	pinctrl-0 = <&i2c0_default>;
+	pinctrl-1 = <&i2c0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+// &i2c1 {
+// 	compatible = "nordic,nrf-twi";
+// 	/* Cannot be used together with spi1. */
+// 	/* status = "okay"; */
+// 	pinctrl-0 = <&i2c1_default>;
+// 	pinctrl-1 = <&i2c1_sleep>;
+// 	pinctrl-names = "default", "sleep";
+// };
+
+
+
+
+&spi2 {
+	compatible = "nordic,nrf-spi";
+	status = "disabled";
+	pinctrl-0 = <&spi2_default>;
+	pinctrl-1 = <&spi2_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+&ieee802154 {
+	status = "okay";
+};
+
+/* 在已有的 USB 控制器中添加虚拟串口节点 */
+zephyr_udc0: &usbd {
+	compatible = "nordic,nrf-usbd";
+	status = "okay";
+
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
+&gpregret1 {
+	status = "okay";
+
+	boot_mode0: boot_mode@0 {
+		compatible = "zephyr,retention";
+		status = "okay";
+		reg = <0x0 0x1>;
+	};
+};

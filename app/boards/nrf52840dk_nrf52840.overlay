@@ -1,0 +1,51 @@
+/ {
+	chosen {
+		zephyr,console = &cdc_acm_uart0;
+		zephyr,shell-uart = &cdc_acm_uart0;
+		zephyr,code-partition = &slot0_partition;
+	};
+};
+
+&usbd {
+	compatible = "nordic,nrf-usbd";
+	status = "okay";
+
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
+&flash0 {
+	partitions {
+		/delete-node/ partition@0;
+		/delete-node/ partition@c000;
+		/delete-node/ partition@82000;
+		/delete-node/ partition@f8000;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x00000000 0x00018000>;
+		};
+		slot0_partition: partition@18000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x00018000 0x0006c000>;
+		};
+		slot1_partition: partition@84000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x00084000 0x0006c000>;
+		};
+		scratch_partition: partition@f0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-scratch";
+			reg = <0x000f0000 0x0000a000>;
+		};
+		storage_partition: partition@fa000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x000fa000 0x00006000>;
+		};
+	};
+};
