@@ -1,138 +1,101 @@
-# Zephyr Example Application
+# Zephyr RTOS IoT Tracker & Telemetry System
 
-<a href="https://github.com/zephyrproject-rtos/example-application/actions/workflows/build.yml?query=branch%3Amain">
-  <img src="https://github.com/zephyrproject-rtos/example-application/actions/workflows/build.yml/badge.svg?event=push">
-</a>
-<a href="https://github.com/zephyrproject-rtos/example-application/actions/workflows/docs.yml?query=branch%3Amain">
-  <img src="https://github.com/zephyrproject-rtos/example-application/actions/workflows/docs.yml/badge.svg?event=push">
-</a>
-<a href="https://zephyrproject-rtos.github.io/example-application">
-  <img alt="Documentation" src="https://img.shields.io/badge/documentation-3D578C?logo=sphinx&logoColor=white">
-</a>
-<a href="https://zephyrproject-rtos.github.io/example-application/doxygen">
-  <img alt="API Documentation" src="https://img.shields.io/badge/API-documentation-3D578C?logo=c&logoColor=white">
-</a>
+A robust, low-power IoT asset tracking and telemetry firmware built on **Zephyr RTOS**. This project integrates multi-sensor data acquisition with precise GNSS (GPS) positioning, transmitting telemetry data over low-power wide-area networks (LPWAN) using **LTE-M** via the **Quectel BG95** cellular module.
 
-This repository contains a Zephyr example application. The main purpose of this
-repository is to serve as a reference on how to structure Zephyr-based
-applications. Some of the features demonstrated in this example are:
+## 🚀 Key Features
 
-- Basic [Zephyr application][app_dev] skeleton
-- [Zephyr workspace applications][workspace_app]
-- [Zephyr modules][modules]
-- [West T2 topology][west_t2]
-- [Custom boards][board_porting]
-- Custom [devicetree bindings][bindings]
-- Out-of-tree [drivers][drivers]
-- Out-of-tree libraries
-- Example CI configuration (using GitHub Actions)
-- Custom [west extension][west_ext]
-- Custom [Zephyr runner][runner_ext]
-- Doxygen and Sphinx documentation boilerplate
+* **Zephyr RTOS Core**: Leveraging Zephyr's native multi-threading, unified device driver model, and advanced power management.
+* **Cellular Connectivity**: Low-power wide-area network data transmission over LTE-M networks using the Quectel BG95.
+* **Precise GNSS/GPS Tracking**: Real-time outdoor localization using the BG95's integrated GNSS engine.
+* **Onboard Telemetry**: Dynamic environmental or motion sensing through standard I2C/SPI sensor drivers.
+* **Secure Firmware Updates**: Integrated MCUboot bootloader support for secure over-the-air (FOTA) or local DFU updates.
+* **Clangd Code Navigation**: Integrated `.clangd` config for flawless IDE code indexing and navigation under Zed or VS Code.
 
-This repository is versioned together with the [Zephyr main tree][zephyr]. This
-means that every time that Zephyr is tagged, this repository is tagged as well
-with the same version number, and the [manifest](west.yml) entry for `zephyr`
-will point to the corresponding Zephyr tag. For example, the `example-application`
-v2.6.0 will point to Zephyr v2.6.0. Note that the `main` branch always
-points to the development branch of Zephyr, also `main`.
+## 📂 Project Structure
 
-[app_dev]: https://docs.zephyrproject.org/latest/develop/application/index.html
-[workspace_app]: https://docs.zephyrproject.org/latest/develop/application/index.html#zephyr-workspace-app
-[modules]: https://docs.zephyrproject.org/latest/develop/modules.html
-[west_t2]: https://docs.zephyrproject.org/latest/develop/west/workspaces.html#west-t2
-[board_porting]: https://docs.zephyrproject.org/latest/guides/porting/board_porting.html
-[bindings]: https://docs.zephyrproject.org/latest/guides/dts/bindings.html
-[drivers]: https://docs.zephyrproject.org/latest/reference/drivers/index.html
-[zephyr]: https://github.com/zephyrproject-rtos/zephyr
-[west_ext]: https://docs.zephyrproject.org/latest/develop/west/extensions.html
-[runner_ext]: https://docs.zephyrproject.org/latest/develop/modules.html#external-runners
-
-## Getting Started
-
-Before getting started, make sure you have a proper Zephyr development
-environment. Follow the official
-[Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/getting_started/index.html).
-
-### Initialization
-
-The first step is to initialize the workspace folder (``my-workspace``) where
-the ``example-application`` and all Zephyr modules will be cloned. Run the following
-command:
-
-```shell
-# initialize my-workspace for the example-application (main branch)
-west init -m https://github.com/zephyrproject-rtos/example-application --mr main my-workspace
-# update Zephyr modules
-cd my-workspace
-west update
+```
+bluebird/
+├── boards/nordic/bluebird/  # Custom board definitions for Bluebird (nRF52840)
+├── app/
+│   ├── CMakeLists.txt        # Application build configurations
+│   ├── prj.conf              # Application Kconfig options
+│   ├── sysbuild.conf         # Sysbuild configuration (activates MCUboot)
+│   ├── VERSION               # Single-source version file
+│   ├── src/
+│   │   ├── main.c            # Core application entry
+│   │   └── shell/
+│   │       └── fwinfo.c      # Custom 'fwinfo' shell command implementation
+│   └── sysbuild/
+│       └── mcuboot/          # MCUboot sub-image overlays and configurations
+├── tasks.py                  # Invoke helper tasks for compilation, flashing, and DFU
+└── .clangd                   # Clangd diagnostic configurations
 ```
 
-### Building and running
+## 🛠️ Getting Started
 
-To build the application, run the following command:
+### Prerequisites
 
-```shell
-cd example-application
-west build -b $BOARD app
+1. Set up the Zephyr SDK and Python virtual environment.
+2. Initialize `west` workspace and update modules:
+   ```bash
+   west init -l .
+   west update
+   ```
+
+### Daily Commands (via Invoke)
+
+From the `app/` directory (inside your Python virtual environment), use the following shortcuts:
+
+* **Build the project** (Pristine clean / Incremental):
+  ```bash
+  inv pris    # Full pristine clean build
+  inv build   # Quick incremental build
+  ```
+* **Flash the firmware**:
+  ```bash
+  inv flash   # Erase & program MCUboot and the signed App
+  ```
+
+---
+
+## 📲 DFU Firmware Upgrades (MCUmgr)
+
+Our firmware supports Simple Management Protocol (SMP) over USB CDC ACM serial sharing the Shell terminal.
+
+### 1. Setup Connection
+
+Configure the serial connection profile (e.g., using `COM17`):
+```bash
+inv dfu-setup COM17
 ```
 
-where `$BOARD` is the target board.
-
-You can use the `custom_plank` board found in this
-repository. Note that Zephyr sample boards may be used if an
-appropriate overlay is provided (see `app/boards`).
-
-A sample debug configuration is also provided. To apply it, run the following
-command:
-
-```shell
-west build -b $BOARD app -- -DEXTRA_CONF_FILE=debug.conf
+### 2. Check Firmware Status
+```bash
+inv dfu-list
 ```
 
-Once you have built the application, run the following command to flash it:
+### 3. Upload & Reset (Upgrade Flow)
+1. Upload the signed binary:
+   ```bash
+   inv dfu-upload
+   ```
+2. Mark for test & reset (replace `<hash>` with the 64-character hash of slot1):
+   ```bash
+   inv dfu-test <hash>
+   inv dfu-reset
+   ```
+3. Once booted into the new firmware, confirm the upgrade:
+   ```bash
+   inv dfu-confirm
+   ```
 
-```shell
-west flash
-```
+---
 
-### Testing
+## 📝 Version Management
 
-To execute Twister integration tests, run the following command:
-
-```shell
-west twister -T tests --integration
-```
-
-### Documentation
-
-A minimal documentation setup is provided for Doxygen and Sphinx. To build the
-documentation first change to the ``doc`` folder:
-
-```shell
-cd doc
-```
-
-Before continuing, check if you have Doxygen installed. It is recommended to
-use the same Doxygen version used in [CI](.github/workflows/docs.yml). To
-install Sphinx, make sure you have a Python installation in place and run:
-
-```shell
-pip install -r requirements.txt
-```
-
-API documentation (Doxygen) can be built using the following command:
-
-```shell
-doxygen
-```
-
-The output will be stored in the ``_build_doxygen`` folder. Similarly, the
-Sphinx documentation (HTML) can be built using the following command:
-
-```shell
-make html
-```
-
-The output will be stored in the ``_build_sphinx`` folder. You may check for
-other output formats other than HTML by running ``make help``.
+We enforce single-source versioning. To release a new firmware version:
+1. Open `app/VERSION` and modify the values (e.g. `VERSION_MAJOR`, `VERSION_MINOR`).
+2. Recompile using `inv pris`.
+3. The build system will automatically embed the version to:
+   - The MCUboot signed image header (visible under `inv dfu-list`).
+   - The C macro `APP_VERSION_STR` used in logs and the `fwinfo` shell command.
