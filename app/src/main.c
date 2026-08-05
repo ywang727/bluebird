@@ -10,53 +10,48 @@
 #include <zephyr/usb/usb_device.h>
 
 #include "app_version.h"
+#include "led.h"
+#include "sensor_bme.h"
+#include "sensor_veml.h"
+#include "syscalls/kernel.h"
+#include "zephyr/device.h"
 
 LOG_MODULE_REGISTER(app, LOG_LEVEL_INF);
-
-/* 1000 msec = 1 sec */
-#define SLEEP_TIME_MS 3000
-
-/* The devicetree node identifier for the "led0" alias. */
-#define LED0_NODE DT_ALIAS(led0)
-
-/*
- * A build error on this line means your board is unsupported.
- * See the sample documentation for information on how to fix this.
- */
-static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
+#define SLEEP_TIME_MS (1000)
 
 int main(void) {
-    bool led_state = true;
-
     /* 启动 USB 设备栈 */
     int ret = usb_enable(NULL);
     if (ret != 0) {
         LOG_ERR("Failed to enable USB (%d)", ret);
-        return 0;
+        return -1;
     }
     LOG_INF("USB DFU Port is ready.");
     LOG_INF("Firmware version: %s", APP_VERSION_STR);
     LOG_INF("Git commit hash:  %s", GIT_COMMIT_HASH);
 
-    if (!gpio_is_ready_dt(&led)) {
-        LOG_ERR("GPIO not ready");
-        return 0;
-    }
+    int init_top = sensor_veml_init(VEML_TOP);
+    int init_bottom = sensor_veml_init(VEML_BOTTOM);
 
-    ret = gpio_pin_configure_dt(&led, GPIO_OUTPUT_ACTIVE);
-    if (ret < 0) {
-        LOG_ERR("GPIO Pin configure failed (%d)", ret);
-        return 0;
+    veml6030_config_t veml_config = VEML6030_DEFAULT_CONFIG;
+    veml6030_data_t data_top;
+    veml6030_data_t data_bottom;
+
+    if (init_top == 0) {
+        sensor_veml_config(VEML_TOP, &veml_config);
+    }
+    if (init_bottom == 0) {
+        sensor_veml_config(VEML_BOTTOM, &veml_config);
     }
 
     while (1) {
-        ret = gpio_pin_toggle_dt(&led);
-        if (ret < 0) {
-            return 0;
-        }
-
-        led_state = !led_state;
         k_msleep(SLEEP_TIME_MS);
+        if (init_top == 0) {
+            sensor_veml_read(VEML_TOP, &data_top);
+        }
+        if (init_bottom == 0) {
+            sensor_veml_read(VEML_BOTTOM, &data_bottom);
+        }
     }
     return 0;
 }

@@ -114,6 +114,28 @@
 	pinctrl-0 = <&i2c0_default>;
 	pinctrl-1 = <&i2c0_sleep>;
 	pinctrl-names = "default", "sleep";
+
+
+	bme280: bme280@77 {
+		compatible = "bosch,bme280";
+		reg = <0x77>;
+		//power-domains = <&i2c_reg>;
+	};
+
+
+	/* 传感器 1 */
+    veml6030_top: veml6030@10 {
+        compatible = "vishay,veml7700";
+        reg = <0x10>;
+    };
+
+    /* 传感器 2 */
+    veml6030_buttom: veml6030@48 {
+        compatible = "vishay,veml7700";
+        reg = <0x48>;
+    };
+
+
 };
 // &i2c1 {
 // 	compatible = "nordic,nrf-twi";

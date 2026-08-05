@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 manifest:
-#  self:
-#    west-commands: scripts/west-commands.yml
+  #  self:
+  #    west-commands: scripts/west-commands.yml
 
   remotes:
     - name: zephyrproject-rtos
@@ -19,9 +19,9 @@ manifest:
         path-prefix: zephyr_rtos
         name-allowlist:
           - cmsis
-          - cmsis_6    # required by the ARM port for Cortex-M
+          - cmsis_6 # required by the ARM port for Cortex-M
           - hal_nordic # required by the custom_plank board (Nordic based)
-          - hal_stm32  # required by the nucleo_f302r8 board (STM32 based)
+          - hal_stm32 # required by the nucleo_f302r8 board (STM32 based)
           - picolibc
           - cmsis_dsp
           - littlefs

@@ -1,0 +1,9 @@
+#ifndef MOD_LED
+#define MOD_LED
+
+int led_init(void);
+int led_toggle(void);
+int led_on(void);
+int led_off(void);
+
+#endif
